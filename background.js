@@ -100,12 +100,13 @@ async function remember(media) {
   await save({ seen: Object.fromEntries(recent) });
 }
 
+// Sans valeur, vérifie la clé déjà enregistrée.
 async function check({ account, value }) {
   try {
-    await checkKey(account, value);
-    return "ok";
+    const name = await checkKey(account, value || (await load())[account]);
+    return { result: "ok", name };
   } catch (error) {
-    return [401, 403].includes(error.status) ? "refused" : "unknown";
+    return { result: [401, 403].includes(error.status) ? "refused" : "unknown" };
   }
 }
 

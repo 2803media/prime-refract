@@ -9,9 +9,12 @@ const TEXTS = {
     dryRun: "Mode essai : ne rien envoyer à Refract",
     save: "Enregistrer",
     privacy: "Les clés restent dans ce navigateur. L'extension ne parle qu'à TMDB et à Refract.",
-    saved: "enregistrée", keep: "Laissez vide pour la garder", ok: "vérifiée et enregistrée",
-    refused: "refusée, vérifiez la clé et ses droits", unknown: "impossible à vérifier, enregistrée quand même",
-    done: "Réglages enregistrés.",
+    keep: "Clé enregistrée. Laissez vide pour la garder", done: "Réglages enregistrés.",
+    ok: "✓ clé valide", refused: "✗ clé refusée, vérifiez-la et ses droits", unknown: "? impossible à vérifier pour le moment",
+    missing: "Pas de clé", checking: "Vérification…",
+    ready: (name) => `✓ Tout est prêt. Compte Refract connecté${name ? ` : ${name}` : ""}.`,
+    problem: "✗ Pas encore configuré : voyez les clés signalées ci-dessous.",
+    dry: " Mode essai : rien ne sera envoyé.",
   },
   en: {
     refractLabel: "Refract personal key (rfk_…)",
@@ -21,25 +24,42 @@ const TEXTS = {
     dryRun: "Dry run: send nothing to Refract",
     save: "Save",
     privacy: "Keys stay in this browser. The extension only talks to TMDB and Refract.",
-    saved: "saved", keep: "Leave empty to keep it", ok: "checked and saved",
-    refused: "rejected, check the key and its permissions", unknown: "could not be checked, saved anyway",
-    done: "Settings saved.",
+    keep: "Key saved. Leave empty to keep it", done: "Settings saved.",
+    ok: "✓ valid key", refused: "✗ key rejected, check it and its permissions", unknown: "? cannot be checked right now",
+    missing: "No key", checking: "Checking…",
+    ready: (name) => `✓ All set. Refract account connected${name ? `: ${name}` : ""}.`,
+    problem: "✗ Not set up yet: see the keys flagged below.",
+    dry: " Dry run: nothing will be sent.",
   },
 };
 
 const field = (id) => document.getElementById(id);
 
-async function show() {
+// Affiche la page, puis vérifie les clés enregistrées. refused : clés saisies à l'instant et rejetées.
+async function show(refused = []) {
   const values = await chrome.storage.local.get({ language: "fr", refract: "", tmdb: "", dryRun: false });
   const text = TEXTS[values.language];
   field("language").value = values.language;
   field("dryRun").checked = values.dryRun;
   document.documentElement.lang = values.language;
   document.querySelectorAll("[data-text]").forEach((e) => (e.textContent = text[e.dataset.text]));
+
+  const status = field("status");
+  status.className = "";
+  status.textContent = text.checking;
+  let ready = true;
+  let name = "";
   for (const account of ["refract", "tmdb"]) {
-    field(`${account}State`).textContent = values[account] ? `✓ ${text.saved}` : "";
     field(account).placeholder = values[account] ? text.keep : "";
+    const answer = refused.includes(account) ? { result: "refused" }
+      : values[account] ? await chrome.runtime.sendMessage({ type: "check", account }) : { result: "missing" };
+    const result = answer?.result ?? "unknown";
+    field(`${account}State`).textContent = text[result];
+    ready = ready && result === "ok";
+    if (answer?.name) name = answer.name;
   }
+  status.className = ready ? "ready" : "problem";
+  status.textContent = (ready ? text.ready(name) : text.problem) + (values.dryRun ? text.dry : "");
 }
 
 field("language").onchange = async () => {
@@ -51,17 +71,18 @@ field("save").onclick = async () => {
   await chrome.storage.local.set({ dryRun: field("dryRun").checked });
   const { language } = await chrome.storage.local.get({ language: "fr" });
   const text = TEXTS[language];
+  const refused = [];
   for (const account of ["refract", "tmdb"]) {
     const value = field(account).value.trim();
     if (!value) continue;
-    const result = await chrome.runtime.sendMessage({ type: "check", account, value });
-    if (result !== "refused") {
+    const answer = await chrome.runtime.sendMessage({ type: "check", account, value });
+    if (answer?.result === "refused") refused.push(account);
+    else {
       await chrome.storage.local.set({ [account]: value });
       field(account).value = "";
     }
-    await show();
-    field(`${account}State`).textContent = text[result] ?? text.unknown;
   }
+  await show(refused);
   field("save").textContent = `✓ ${text.done}`;
   setTimeout(() => (field("save").textContent = text.save), 2000);
 };

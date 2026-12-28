@@ -125,8 +125,10 @@ async function send(event, keys) {
 // Vérifie une clé à la saisie.
 async function checkKey(account, value) {
   if (account === "refract") {
-    await refract(value, "me");
+    const me = await refract(value, "me");
     await refract(value, "search/tmdb/27205?type=movie");
+    await refract(value, "history/movies?limit=1");
+    return me.display_name || me.username || "";
   } else {
     const { headers, query } = tmdbAccess(value);
     await call(`${TMDB}/configuration?${new URLSearchParams(query)}`, { headers });
