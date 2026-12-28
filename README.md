@@ -16,7 +16,7 @@ Les clés sont gardées dans le stockage de l'extension, non chiffré par le tro
 
 ## Limites
 
-- Le titre n'est lu que lorsque les commandes du lecteur sont affichées.
+- Le titre n'est lu que lorsque les commandes du lecteur sont affichées. Si besoin, l'extension les fait apparaître un instant au début d'une vidéo.
 - Une série dont l'épisode n'est pas compris n'est pas envoyée.
 - Prime Video peut changer sa page à tout moment.
 

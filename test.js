@@ -82,3 +82,24 @@ test("sending a watched episode", async () => {
   assert.deepStrictEqual(calls, ["GET /3/search/tv", "GET /v1/search/tmdb/7",
     "PUT /v1/history/episodes/r/1/4", "DELETE /v1/progress/episodes/r/1/4"]);
 });
+
+test("controls are shown to read an unknown title, three times at most", () => {
+  const vm = require("vm");
+  const fs = require("fs");
+  let tick;
+  let moves = 0;
+  const video = { duration: 3900, currentTime: 10, currentSrc: "a", paused: false,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }), dispatchEvent: () => moves++ };
+  const player = { querySelectorAll: () => [video], querySelector: () => null };
+  const context = vm.createContext({
+    document: { querySelector: () => player, querySelectorAll: () => [video], elementFromPoint: () => null },
+    chrome: { runtime: { id: "x", sendMessage: async () => null, onMessage: { addListener() {} } } },
+    MouseEvent: class {}, window: {}, addEventListener() {}, clearInterval() {},
+    setInterval: (work) => (tick = work), setTimeout: (work) => work(),
+  });
+  for (const file of ["reader.js", "rules.js", "content.js"]) vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
+  for (let s = 0; s < 2; s++) tick();
+  assert.strictEqual(moves, 0);
+  for (let s = 0; s < 120; s++) tick();
+  assert.strictEqual(moves, 9);
+});
