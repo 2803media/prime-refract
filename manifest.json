@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Prime vers Refract (prototype)",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Affiche ce que le lecteur Prime Video permet de lire. N'envoie rien.",
   "content_scripts": [
     {
@@ -28,6 +28,7 @@
       "48": "icons/48.png",
       "128": "icons/128.png"
     },
-    "default_title": "Prime vers Refract (prototype)"
+    "default_title": "Prime vers Refract (prototype)",
+    "default_popup": "popup.html"
   }
 }
