@@ -7,6 +7,11 @@ Envoie à [Refract](https://getrefract.app) ce que vous regardez sur Prime Video
 - « Vu » à 90 %. Il faut 1 minute de lecture réelle pour une position, 2 minutes pour « vu ».
 - L'extension envoie seulement : la reprise dans Prime Video est gérée par Prime.
 
+## Rattraper ce qui a été vu ailleurs
+
+Icône, « Importer l'historique » : sur la page d'historique de Prime, préparez l'import, cochez ce que vous avez terminé et envoyez.
+Rien n'est coché d'avance, car l'historique contient aussi les épisodes à peine commencés.
+
 ## Installation
 
 `brave://extensions`, mode développeur, « Charger l'extension non empaquetée », choisir ce dossier.

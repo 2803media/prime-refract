@@ -97,3 +97,30 @@ test("controls are shown to read an unknown title, three times at most", () => {
   for (let s = 0; s < 120; s++) tick();
   assert.strictEqual(moves, 9);
 });
+
+const parse = require("./history-parse.js");
+
+test("history texts", () => {
+  assert.deepStrictEqual(parse.parseShow("Blade Runner 2099 - Saison 1"), { title: "Blade Runner 2099", season: 1 });
+  assert.deepStrictEqual(parse.parseShow("The Terminal List - S2"), { title: "The Terminal List", season: 2 });
+  assert.deepStrictEqual(parse.parseShow("Le Charles Saison 1"), { title: "Le Charles", season: 1 });
+  assert.deepStrictEqual(parse.parseShow("Les Experts"), { title: "Les Experts" });
+  assert.deepStrictEqual(parse.parseLabel("Épisode 4: Le Roi de Maridunum"), { number: 4, name: "Le Roi de Maridunum" });
+  assert.strictEqual(parse.parseDay("28 décembre 2026", 4e9), new Date(2026, 11, 28, 12).getTime() / 1000);
+  assert.strictEqual(parse.parseDay("December 20, 2026", 4e9), new Date(2026, 11, 20, 12).getTime() / 1000);
+});
+
+test("history rows find their season and known ones are flagged", async () => {
+  global.fetch = async (url) => {
+    const path = new URL(url).pathname;
+    const body = path.endsWith("/search/tv") ? { results: [{ id: 7, name: "Show" }] }
+      : path.endsWith("/tv/7") ? { seasons: [{ season_number: 1 }, { season_number: 2 }] }
+      : path.includes("/season/") ? { episodes: [{ episode_number: 3, name: path.endsWith("/2") ? "Deux" : "Un" }] }
+      : path.endsWith("/history/episodes") ? { data: [{ show: { ids: { tmdb: 7 } }, episode: { season: 1, number: 3 } }] }
+      : { data: [] };
+    return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+  };
+  const row = (name) => ({ title: "Show", series: true, number: 3, name, at: 0 });
+  const rows = await api.resolve([row("Deux"), row("Un"), row("Épisode 3")], { tmdb: "k", refract: "k" });
+  assert.deepStrictEqual(rows.map((r) => [r.status, r.season]), [["new", 2], ["already", 1], ["unknown", undefined]]);
+});

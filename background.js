@@ -69,6 +69,16 @@ async function record(event) {
   await flush();
 }
 
+async function lookUp({ rows }) {
+  const state = await load();
+  if (!state.refract || !state.tmdb) return { error: "keys" };
+  try {
+    return { rows: await resolve(rows, state) };
+  } catch (error) {
+    return { error: error.message };
+  }
+}
+
 // Sans valeur, vérifie la clé déjà enregistrée.
 async function check({ account, value }) {
   try {
@@ -82,6 +92,7 @@ async function check({ account, value }) {
 const handlers = {
   event: (m) => inTurn(() => record(m.event)),
   check,
+  resolve: lookUp,
 };
 
 chrome.runtime.onMessage.addListener((message, sender, answer) => {

@@ -72,9 +72,74 @@ async function tmdbId(media, key) {
 const refract = (key, path, options = {}) =>
   call(`${REFRACT}/${path}`, { ...options, headers: { Authorization: `Bearer ${key}`, ...options.headers } });
 
+// Numéro de saison et d'épisode d'une ligne d'historique, ou null si ce n'est pas sûr.
+async function findEpisode(row, tmdb, key, cache) {
+  const { headers, query } = tmdbAccess(key);
+  const get = (path, language) => (cache[`${path} ${language}`] ??=
+    call(`${TMDB}/${path}?${new URLSearchParams({ ...query, language })}`, { headers }));
+  const seasons = ((await get(`tv/${tmdb}`, "fr-FR")).seasons || [])
+    .map((s) => s.season_number).filter((n) => n > 0 && (!row.season || n === row.season));
+  // Un nom comme « Épisode 4 » ne distingue pas les saisons.
+  const named = plain(row.name) && !/^(episode|épisode)\d*$/.test(plain(row.name));
+  if (named) {
+    for (const language of ["fr-FR", "en-US"]) {
+      const matches = [];
+      for (const season of seasons) {
+        for (const e of (await get(`tv/${tmdb}/season/${season}`, language)).episodes || []) {
+          if (plain(e.name) === plain(row.name)) matches.push({ season, episode: e.episode_number });
+        }
+      }
+      const same = matches.filter((m) => m.episode === row.number);
+      if (same.length === 1) return same[0];
+      if (matches.length === 1) return matches[0];
+    }
+  }
+  return seasons.length === 1 ? { season: seasons[0], episode: row.number } : null;
+}
+
+async function watchedKeys(key) {
+  const keys = new Set();
+  for (const kind of ["episodes", "movies"]) {
+    let cursor = "";
+    for (let page = 0; page < 30; page++) {
+      const answer = await refract(key, `history/${kind}?limit=200${cursor}`);
+      for (const e of answer.data || []) {
+        if (kind === "movies") keys.add(`m${e.movie?.ids?.tmdb}`);
+        else keys.add(`s${e.show?.ids?.tmdb}/${e.episode?.season}/${e.episode?.number}`);
+      }
+      if (!answer.has_more) break;
+      cursor = `&cursor=${encodeURIComponent(answer.next_cursor)}`;
+    }
+  }
+  return keys;
+}
+
+// Classe chaque ligne d'historique : nouvelle, déjà dans Refract ou non reconnue.
+async function resolve(rows, keys) {
+  const watched = await watchedKeys(keys.refract);
+  const ids = {};
+  const cache = {};
+  const seen = new Set();
+  const out = [];
+  for (const row of rows) {
+    const media = { title: row.title, season: row.series ? row.season || 0 : undefined };
+    const tmdb = await (ids[`${row.series ? "s" : "m"} ${row.title}`] ??= tmdbId(media, keys.tmdb));
+    const place = tmdb && row.series ? await findEpisode(row, tmdb, keys.tmdb, cache) : null;
+    if (!tmdb || (row.series && !place)) {
+      out.push({ ...row, status: "unknown" });
+      continue;
+    }
+    const id = row.series ? `s${tmdb}/${place.season}/${place.episode}` : `m${tmdb}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ ...row, ...place, tmdb, status: watched.has(id) ? "already" : "new" });
+  }
+  return out;
+}
+
 // Vrai si envoyé, faux si le titre n'est pas reconnu.
 async function send(event, keys) {
-  const tmdb = await tmdbId(event, keys.tmdb);
+  const tmdb = event.tmdb || (await tmdbId(event, keys.tmdb));
   if (!tmdb) return false;
   const series = event.season != null;
   const found = await refract(keys.refract, `search/tmdb/${tmdb}?type=${series ? "show" : "movie"}`);
@@ -112,4 +177,4 @@ async function checkKey(account, value) {
   }
 }
 
-if (typeof module !== "undefined") module.exports = { ApiError, pick, send, checkKey };
+if (typeof module !== "undefined") module.exports = { ApiError, pick, send, resolve, checkKey };
