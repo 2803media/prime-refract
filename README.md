@@ -30,7 +30,15 @@ Nothing is ticked in advance: the history also lists episodes you barely started
 
 ## Update
 
-The icon shows a dot and the popup says when a new version is out. Download it, replace the content of your folder, then click the reload arrow on the extensions page. Your keys are kept.
+The extension does not update itself. When a new version is out, its icon shows a dot and the popup gives a link.
+
+1. Download "Source code (zip)" from the [latest release](https://github.com/2803media/prime-refract/releases/latest) and unzip it.
+2. Copy the **content** of the new folder into your current one, replacing the files.
+3. Open `brave://extensions` (or `chrome://extensions`) and click the reload arrow of the extension.
+4. Reload the Prime Video page.
+
+Keep the same folder: loading the new one as another extension gives you two copies and asks for your keys again.
+If you installed with `git clone`, run `git pull`, then steps 3 and 4.
 
 ## Limits
 
