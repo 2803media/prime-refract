@@ -15,16 +15,21 @@ function parseEpisode(text) {
 function createReader() {
   let video = null;
   let titles = null;
+  let previous = 0;
 
   return function read(root) {
     const player = root.querySelector("#dv-web-player");
     const found = player && [...player.querySelectorAll("video")].find((v) => v.duration > MIN_DURATION);
     if (!found) {
       video = titles = null;
+      previous = 0;
       return null;
     }
     const signature = `${found.currentSrc}|${Math.round(found.duration)}`;
-    if (signature !== video) {
+    // Retour au tout début après plusieurs minutes : sans doute l'épisode suivant.
+    const restarted = found.currentTime < 30 && previous > MIN_DURATION;
+    previous = found.currentTime;
+    if (signature !== video || restarted) {
       video = signature;
       titles = null;
     }

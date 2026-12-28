@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Prime → Refract</title>
+<link rel="stylesheet" href="style.css">
+<body class="options">
+<h1>Prime → Refract</h1>
+<label>Langue / Language
+  <select id="language"><option value="fr">Français</option><option value="en">English</option></select>
+</label>
+<label for="refract" data-text="refractLabel"></label>
+<p data-text="refractHelp"></p>
+<input id="refract" type="password" autocomplete="off" spellcheck="false">
+<small id="refractState"></small>
+<label for="tmdb" data-text="tmdbLabel"></label>
+<p data-text="tmdbHelp"></p>
+<input id="tmdb" type="password" autocomplete="off" spellcheck="false">
+<small id="tmdbState"></small>
+<label><input id="dryRun" type="checkbox"> <span data-text="dryRun"></span></label>
+<button id="save" data-text="save"></button>
+<p><small data-text="privacy"></small></p>
+<script src="options.js"></script>

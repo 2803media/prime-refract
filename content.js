@@ -1,35 +1,46 @@
+// Observe le lecteur et transmet à l'extension ce qu'il faut envoyer.
 "use strict";
 
-// Étiquette en haut à gauche, pour vérifier à l'œil ce qui est lu.
 (() => {
   const read = createReader();
-  const badge = document.createElement("div");
-  badge.style.cssText =
-    "position:fixed;top:90px;left:16px;z-index:2147483647;pointer-events:none;" +
-    "background:rgba(0,0,0,.75);color:#fff;font:13px/1.5 system-ui;padding:8px 12px;border-radius:8px;white-space:pre";
-  const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-  let last = "";
-  let shown = "Aucune vidéo en lecture sur cette page.";
+  const session = createSession();
+  let shown = null;
+  let current = null;
+  let remembered = 0;
 
-  // La fenêtre de l'icône demande le même texte que l'étiquette.
+  const seconds = () => Date.now() / 1000;
+  const tell = (message) => chrome.runtime.sendMessage(message).catch(() => null);
+  const report = (events) => events.forEach((event) => tell({ type: "event", event }));
+
+  async function follow(now) {
+    const key = titleKey(now);
+    if (key !== current) {
+      current = key;
+      remembered = 0;
+      const position = await tell({ type: "resume", now });
+      // Le titre a pu changer pendant la recherche.
+      const video = [...document.querySelectorAll("#dv-web-player video")].find((v) => v.duration > 300);
+      if (typeof position === "number" && video && current === key) video.currentTime = position;
+    }
+    if (seconds() - remembered >= 10) {
+      remembered = seconds();
+      tell({ type: "seen", now });
+    }
+  }
+
+  const timer = setInterval(() => {
+    // Après un rechargement de l'extension, cette copie n'est plus reliée à rien.
+    if (!chrome.runtime?.id) return clearInterval(timer);
+    const now = read(document);
+    shown = now;
+    report(session.update(now, seconds()));
+    if (usable(now)) follow(now);
+    else if (!now) current = null;
+  }, 1000);
+
+  addEventListener("pagehide", () => report(session.leave(seconds())));
+
   chrome.runtime.onMessage.addListener((message, sender, answer) => {
     if (message === "state") answer(shown);
   });
-
-  setInterval(() => {
-    const now = read(document);
-    if (!now) {
-      shown = "Aucune vidéo en lecture sur cette page.";
-      return badge.remove();
-    }
-    const episode = now.season ? `saison ${now.season}, épisode ${now.episode}` : now.info || "film";
-    const what = now.title ? `${now.title}\n${episode}` : "titre pas encore lu : bougez la souris";
-    shown = `${what}\n${clock(now.position)} sur ${clock(now.duration)}${now.paused ? ", en pause" : ""}`;
-    badge.textContent = `Refract (prototype, rien n'est envoyé)\n${shown}`;
-    const host = document.fullscreenElement || document.body;
-    if (badge.parentElement !== host) host.appendChild(badge);
-    const key = `${now.title}|${now.info}|${now.paused}`;
-    if (key !== last) console.log("[prime-refract]", now);
-    last = key;
-  }, 1000);
 })();

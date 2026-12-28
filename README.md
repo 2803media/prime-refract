@@ -1,7 +1,27 @@
-# prime-refract (prototype)
+# prime-refract
 
-Affiche ce que le lecteur Prime Video permet de lire. N'envoie rien, ne demande aucune clé.
+Envoie à [Refract](https://getrefract.app) ce que vous regardez sur Prime Video (primevideo.com) dans Brave ou Chrome.
+*Sends what you watch on primevideo.com to Refract.*
 
-Dans Brave : `brave://extensions`, activer le mode développeur, « Charger l'extension non empaquetée », choisir ce dossier, puis recharger la page Prime Video.
+- Position de reprise à la pause, à la fermeture ou au changement d'épisode.
+- « Vu » à 90 %. Il faut 1 minute de lecture réelle pour une position, 2 minutes pour « vu ».
+- Reprise dans Prime Video quand Refract garde une position plus récente.
 
-Tests : `node --test`
+## Installation
+
+`brave://extensions`, mode développeur, « Charger l'extension non empaquetée », choisir ce dossier.
+La page des réglages s'ouvre : choisissez la langue et saisissez vos clés Refract et TMDB, puis rechargez Prime Video.
+
+Les clés sont gardées dans le stockage de l'extension, non chiffré par le trousseau du Mac.
+
+## Limites
+
+- Le titre n'est lu que lorsque les commandes du lecteur sont affichées.
+- Une série dont l'épisode n'est pas compris n'est pas envoyée.
+- Prime Video peut changer sa page à tout moment.
+
+## Développement
+
+`node --test`
+
+This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with Amazon or Refract.

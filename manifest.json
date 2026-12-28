@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Prime vers Refract (prototype)",
-  "version": "0.2.0",
-  "description": "Affiche ce que le lecteur Prime Video permet de lire. N'envoie rien.",
+  "name": "Prime vers Refract",
+  "version": "0.3.0",
+  "description": "Envoie à Refract ce que vous regardez sur Prime Video. Sends what you watch on Prime Video to Refract.",
   "content_scripts": [
     {
       "matches": [
@@ -10,6 +10,7 @@
       ],
       "js": [
         "reader.js",
+        "rules.js",
         "content.js"
       ],
       "run_at": "document_idle"
@@ -28,7 +29,22 @@
       "48": "icons/48.png",
       "128": "icons/128.png"
     },
-    "default_title": "Prime vers Refract (prototype)",
+    "default_title": "Prime → Refract",
     "default_popup": "popup.html"
+  },
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://getrefract.app/v1/*",
+    "https://api.themoviedb.org/3/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
   }
 }
