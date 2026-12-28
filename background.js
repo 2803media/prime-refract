@@ -1,7 +1,7 @@
 // Garde les envois en attente et parle à TMDB et Refract.
 "use strict";
 
-importScripts("rules.js", "api.js");
+importScripts("rules.js", "api.js", "updates.js");
 
 const STALE_PROGRESS = 6 * 3600;
 
@@ -102,8 +102,23 @@ chrome.runtime.onMessage.addListener((message, sender, answer) => {
   return true;
 });
 
+// Une fois par jour au plus. Un point sur l'icône signale une nouvelle version.
+async function checkUpdate() {
+  const { checked = 0, latest = "" } = await chrome.storage.local.get(["checked", "latest"]);
+  let found = latest;
+  if (Date.now() - checked > 24 * 3600 * 1000) {
+    found = (await latestVersion()) || latest;
+    await save({ checked: Date.now(), latest: found });
+  }
+  const newer = Boolean(found) && isNewer(found, chrome.runtime.getManifest().version);
+  await chrome.action.setBadgeText({ text: newer ? "•" : "" });
+}
+
 chrome.alarms.create("retry", { periodInMinutes: 1 });
-chrome.alarms.onAlarm.addListener(() => inTurn(flush));
+chrome.alarms.onAlarm.addListener(() => {
+  inTurn(flush);
+  checkUpdate();
+});
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === "install") chrome.runtime.openOptionsPage();
 });

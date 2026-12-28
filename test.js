@@ -124,3 +124,15 @@ test("history rows find their season and known ones are flagged", async () => {
   const rows = await api.resolve([row("Deux"), row("Un"), row("Épisode 3")], { tmdb: "k", refract: "k" });
   assert.deepStrictEqual(rows.map((r) => [r.status, r.season]), [["new", 2], ["already", 1], ["unknown", undefined]]);
 });
+
+const updates = require("./updates.js");
+
+test("version comparison and release lookup", async () => {
+  assert.ok(updates.isNewer("1.10.0", "1.9.3"));
+  assert.ok(updates.isNewer("v1.0.1", "1.0.0"));
+  assert.ok(!updates.isNewer("1.0", "1.0.0"));
+  global.fetch = async () => ({ ok: true, json: async () => ({ tag_name: "v1.2.0" }) });
+  assert.strictEqual(await updates.latestVersion(), "1.2.0");
+  global.fetch = async () => ({ ok: false });
+  assert.strictEqual(await updates.latestVersion(), "");
+});

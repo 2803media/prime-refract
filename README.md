@@ -1,31 +1,47 @@
 # prime-refract
 
-Envoie à [Refract](https://getrefract.app) ce que vous regardez sur Prime Video (primevideo.com) dans Brave ou Chrome.
-*Sends what you watch on primevideo.com to Refract.*
+**[Lire en français](README.fr.md)**
 
-- Position de reprise à la pause, à la fermeture ou au changement d'épisode.
-- « Vu » à 90 %. Il faut 1 minute de lecture réelle pour une position, 2 minutes pour « vu ».
-- L'extension envoie seulement : la reprise dans Prime Video est gérée par Prime.
+Sends what you watch on Prime Video (primevideo.com) to [Refract](https://getrefract.app), from Brave or Chrome.
 
-## Rattraper ce qui a été vu ailleurs
+- Resume position on pause, on closing the page or on switching episode.
+- "Watched" at 90%. A position needs 1 minute of real playback, "watched" needs 2.
+- Send only: resume inside Prime Video is handled by Prime.
+- Catch up on what you watched elsewhere, TV included, from your Prime watch history.
+- Interface in English or French. Nothing to install besides the extension.
 
-Icône, « Importer l'historique » : sur la page d'historique de Prime, préparez l'import, cochez ce que vous avez terminé et envoyez.
-Rien n'est coché d'avance, car l'historique contient aussi les épisodes à peine commencés.
+## Install
 
-## Installation
+1. Download the [latest release](https://github.com/2803media/prime-refract/releases/latest) (Source code, zip) and unzip it somewhere you will keep.
+2. Open `brave://extensions` (or `chrome://extensions`), turn on developer mode, click "Load unpacked" and pick the folder.
+3. The settings page opens: choose your language and enter your two keys, then reload Prime Video.
 
-`brave://extensions`, mode développeur, « Charger l'extension non empaquetée », choisir ce dossier.
-La page des réglages s'ouvre : choisissez la langue et saisissez vos clés Refract et TMDB, puis rechargez Prime Video.
+### Keys
 
-Les clés sont gardées dans le stockage de l'extension, non chiffré par le trousseau du Mac.
+- **Refract**: Settings, Connections, Personal keys, "Create a key". Turn on only: see your library and the status of each title, see what you watched and when, mark episodes and movies as watched, see your public profile.
+- **TMDB**: free account on themoviedb.org, then Settings, API. It turns titles into identifiers.
 
-## Limites
+## Catch up from the history
 
-- Le titre n'est lu que lorsque les commandes du lecteur sont affichées. Si besoin, l'extension les fait apparaître un instant au début d'une vidéo.
-- Une série dont l'épisode n'est pas compris n'est pas envoyée.
-- Prime Video peut changer sa page à tout moment.
+Click the icon, "Import history". At the bottom right of Prime's history page, prepare the import, tick what you really finished and send.
+Nothing is ticked in advance: the history also lists episodes you barely started. Scroll down first to go further back.
 
-## Développement
+## Update
+
+The icon shows a dot and the popup says when a new version is out. Download it, replace the content of your folder, then click the reload arrow on the extensions page. Your keys are kept.
+
+## Limits
+
+- primevideo.com only, not the amazon.* video pages.
+- The title can only be read while the player controls are shown. The extension makes them appear briefly when needed.
+- A show whose episode cannot be understood is not sent.
+- Prime Video can change its pages at any time.
+
+## Privacy
+
+Keys are kept in the extension storage of your browser (not encrypted by the system keychain). The extension only talks to TMDB, Refract and, once a day, GitHub to look for a new version. No analytics.
+
+## Development
 
 `node --test`
 

@@ -15,6 +15,14 @@
     ? tr("Clés manquantes : ouvrez les réglages.", "Missing keys: open the settings.")
     : [dryRun ? tr("Mode essai : rien n'est envoyé.", "Dry run: nothing is sent.") : "", last].filter(Boolean).join(" ");
 
+  const { latest = "" } = await chrome.storage.local.get("latest");
+  if (latest && isNewer(latest, chrome.runtime.getManifest().version)) {
+    const update = document.getElementById("update");
+    update.hidden = false;
+    update.firstElementChild.href = RELEASES;
+    update.firstElementChild.textContent = tr(`Version ${latest} disponible`, `Version ${latest} available`);
+  }
+
   const state = document.getElementById("state");
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   try {
