@@ -5,7 +5,7 @@ Envoie à [Refract](https://getrefract.app) ce que vous regardez sur Prime Video
 
 - Position de reprise à la pause, à la fermeture ou au changement d'épisode.
 - « Vu » à 90 %. Il faut 1 minute de lecture réelle pour une position, 2 minutes pour « vu ».
-- Reprise dans Prime Video quand Refract garde une position plus récente.
+- L'extension envoie seulement : la reprise dans Prime Video est gérée par Prime.
 
 ## Installation
 

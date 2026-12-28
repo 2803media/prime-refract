@@ -72,29 +72,6 @@ async function tmdbId(media, key) {
 const refract = (key, path, options = {}) =>
   call(`${REFRACT}/${path}`, { ...options, headers: { Authorization: `Bearer ${key}`, ...options.headers } });
 
-function instant(value) {
-  // Un instant, ou l'heure locale du membre : lue alors dans le fuseau du navigateur.
-  const time = Date.parse(typeof value === "object" && value ? value.local : value);
-  return Number.isNaN(time) ? 0 : time / 1000;
-}
-
-async function refractResume(media, tmdb, key) {
-  let cursor = "";
-  for (let page = 0; page < 20; page++) {
-    const answer = await refract(key, `progress?limit=200${cursor}`);
-    for (const entry of answer.data || []) {
-      const series = media.season != null;
-      if (series !== Boolean(entry.episode)) continue;
-      if (series && (entry.episode.season !== media.season || entry.episode.number !== media.episode)) continue;
-      if ((series ? entry.show : entry.movie)?.ids?.tmdb !== tmdb || !(entry.position_seconds > 0)) continue;
-      return { position: entry.position_seconds, updated: instant(entry.updated_at) };
-    }
-    if (!answer.has_more) break;
-    cursor = `&cursor=${encodeURIComponent(answer.next_cursor)}`;
-  }
-  return null;
-}
-
 // Vrai si envoyé, faux si le titre n'est pas reconnu.
 async function send(event, keys) {
   const tmdb = await tmdbId(event, keys.tmdb);
@@ -135,4 +112,4 @@ async function checkKey(account, value) {
   }
 }
 
-if (typeof module !== "undefined") module.exports = { ApiError, pick, send, refractResume, checkKey };
+if (typeof module !== "undefined") module.exports = { ApiError, pick, send, checkKey };

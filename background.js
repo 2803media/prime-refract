@@ -6,7 +6,7 @@ importScripts("rules.js", "api.js");
 const STALE_PROGRESS = 6 * 3600;
 
 const load = () => chrome.storage.local.get(
-  { language: "fr", refract: "", tmdb: "", dryRun: false, queue: [], seen: {}, last: "" });
+  { language: "fr", refract: "", tmdb: "", dryRun: false, queue: [], last: "" });
 const save = (values) => chrome.storage.local.set(values);
 
 // Une seule opération à la fois : la file ne doit pas être écrite en double.
@@ -69,37 +69,6 @@ async function record(event) {
   await flush();
 }
 
-async function resume(now) {
-  const state = await load();
-  const key = titleKey(now);
-  // Une position encore en attente ici est plus récente que celle de Refract.
-  if (!state.refract || !state.tmdb || state.queue.some((e) => titleKey(e) === key)) return null;
-  try {
-    const tmdb = await tmdbId(now, state.tmdb);
-    const found = tmdb && (await refractResume(now, tmdb, state.refract));
-    const position = resumePoint(now, found, state.seen[key] || 0);
-    if (position === null) return null;
-    if (state.dryRun) {
-      await note(`Essai : reprise proposée à ${clock(position)}`, `Dry run: would resume at ${clock(position)}`);
-      return null;
-    }
-    await note(`Reprise depuis Refract à ${clock(position)} : ${label(now)}`,
-      `Resumed from Refract at ${clock(position)}: ${label(now)}`);
-    return position;
-  } catch (error) {
-    await note(`Reprise impossible (${error.message})`, `Could not resume (${error.message})`);
-    return null;
-  }
-}
-
-async function remember(media) {
-  const { seen, dryRun } = await load();
-  if (dryRun) return;
-  seen[titleKey(media)] = Date.now() / 1000;
-  const recent = Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 500);
-  await save({ seen: Object.fromEntries(recent) });
-}
-
 // Sans valeur, vérifie la clé déjà enregistrée.
 async function check({ account, value }) {
   try {
@@ -112,8 +81,6 @@ async function check({ account, value }) {
 
 const handlers = {
   event: (m) => inTurn(() => record(m.event)),
-  resume: (m) => inTurn(() => resume(m.now)),
-  seen: (m) => inTurn(() => remember(m.now)),
   check,
 };
 

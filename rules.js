@@ -4,8 +4,6 @@
 const WATCHED_AT = 0.9;
 const MIN_PLAYED_PROGRESS = 60;  // un coup d'œil ne doit pas écraser la reprise d'un autre appareil
 const MIN_PLAYED_WATCHED = 120;  // sauter à la fin ne vaut pas « vu »
-const RESUME_GAP = 30;
-const CLOCK_MARGIN = 60;
 
 const titleKey = (m) => `${m.title.toLowerCase()}|${m.season ?? ""}|${m.episode ?? ""}`;
 
@@ -68,12 +66,4 @@ function createSession() {
   };
 }
 
-// Où placer le lecteur d'après Refract, ou null pour ne pas bouger.
-function resumePoint(now, found, lastSeen) {
-  if (!found || found.updated <= lastSeen + CLOCK_MARGIN) return null;
-  if (Math.abs(found.position - now.position) <= RESUME_GAP) return null;
-  if (found.position >= now.duration * WATCHED_AT) return null;
-  return Math.floor(found.position);
-}
-
-if (typeof module !== "undefined") module.exports = { createSession, resumePoint, titleKey, usable };
+if (typeof module !== "undefined") module.exports = { createSession, titleKey, usable };

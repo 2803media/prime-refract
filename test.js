@@ -26,7 +26,7 @@ test("title is kept while controls are hidden, forgotten on a new video", () => 
   assert.strictEqual(read(page({ ...video, duration: 90 }, shown)), null);
 });
 
-const { createSession, resumePoint } = require("./rules.js");
+const { createSession } = require("./rules.js");
 const api = require("./api.js");
 
 const state = (position, extra = {}) =>
@@ -63,12 +63,6 @@ test("an unreadable episode is never taken for a film", () => {
   const session = createSession();
   for (let s = 0; s < 100; s += 1) session.update(state(s, { season: undefined, episode: undefined }), s);
   assert.deepStrictEqual(session.leave(101), []);
-});
-
-test("resume only from a newer position", () => {
-  assert.strictEqual(resumePoint(state(0), { position: 1200, updated: 500 }, 100), 1200);
-  assert.strictEqual(resumePoint(state(0), { position: 1200, updated: 500 }, 480), null);
-  assert.strictEqual(resumePoint(state(1190), { position: 1200, updated: 500 }, 0), null);
 });
 
 test("sending a watched episode", async () => {
