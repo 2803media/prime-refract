@@ -4,9 +4,11 @@
 importScripts("rules.js", "api.js", "updates.js");
 
 const STALE_PROGRESS = 6 * 3600;
+const REFUSED_RETRY = 3600 * 1000;  // une clé refusée ne redevient pas bonne d'elle-même
+const MARKED_KEPT = 500;
 
 const load = () => chrome.storage.local.get(
-  { language: "fr", refract: "", tmdb: "", dryRun: false, queue: [], last: "" });
+  { language: "fr", refract: "", tmdb: "", dryRun: false, queue: [], last: "", marked: {}, refused: 0 });
 const save = (values) => chrome.storage.local.set(values);
 
 // Une seule opération à la fois : la file ne doit pas être écrite en double.
@@ -44,6 +46,13 @@ async function flush() {
         await note("ok", name, `Pause à ${clock(event.position)}`, `Paused at ${clock(event.position)}`);
       }
     } catch (error) {
+      if ([401, 403].includes(error.status)) {
+        const site = error.message.includes("themoviedb") ? "TMDB" : "Refract";
+        await save({ refused: Date.now() });
+        await note("problem", name, `Clé ${site} refusée, changez-la dans les réglages. L'envoi est gardé`,
+          `${site} key rejected, change it in the settings. Nothing is lost`);
+        break;
+      }
       if (error.retry !== false) {
         await note("wait", name, `Envoi reporté (${error.message})`, `Will retry (${error.message})`);
         break;
@@ -51,8 +60,14 @@ async function flush() {
       await note("problem", name, `Envoi abandonné (${error.message})`, `Gave up (${error.message})`);
     }
     queue.shift();
-    await save({ queue });
+    await save({ queue, refused: 0 });
   }
+}
+
+// Chaque minute, sauf si la clé vient d'être refusée.
+async function retry() {
+  const { refused } = await load();
+  if (Date.now() - refused >= REFUSED_RETRY) await flush();
 }
 
 async function record(event) {
@@ -60,6 +75,13 @@ async function record(event) {
   if (state.dryRun) {
     const what = event.kind === "watched" ? null : clock(event.position);
     return note("wait", label(event), `Essai, non envoyé : ${what ?? "vu"}`, `Dry run, not sent: ${what ?? "watched"}`);
+  }
+  if (alreadyCounted(event, state.marked)) {
+    return note("ok", label(event), "Fin d'un film déjà marqué comme vu", "End of a film already marked as watched");
+  }
+  if (event.kind === "watched") {
+    const marked = Object.entries({ ...state.marked, [titleKey(event)]: event.at });
+    await save({ marked: Object.fromEntries(marked.sort((a, b) => b[1] - a[1]).slice(0, MARKED_KEPT)) });
   }
   // Une nouvelle position, ou un « vu », remplace la position en attente du même titre.
   const queue = state.queue.filter((e) => !(e.kind === "progress" && titleKey(e) === titleKey(event)));
@@ -115,8 +137,12 @@ async function checkUpdate() {
 
 chrome.alarms.create("retry", { periodInMinutes: 1 });
 chrome.alarms.onAlarm.addListener(() => {
-  inTurn(flush);
+  inTurn(retry);
   checkUpdate();
+});
+// Une nouvelle clé débloque les envois tout de suite.
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.refract || changes.tmdb) inTurn(flush);
 });
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === "install") chrome.runtime.openOptionsPage();

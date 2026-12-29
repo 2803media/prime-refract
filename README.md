@@ -6,6 +6,8 @@ Sends what you watch on Prime Video (primevideo.com) to [Refract](https://getref
 
 - Resume position on pause, on closing the page or on switching episode.
 - "Watched" at 90%. A position needs 1 minute of real playback, "watched" needs 2.
+- Finishing the last minutes of a film later does not count it twice.
+- If Refract or TMDB rejects your key, the popup says so. Sends are kept and leave once you change it.
 - Send only: resume inside Prime Video is handled by Prime.
 - Catch up on what you watched elsewhere, TV included, from your Prime watch history.
 - Interface in English or French. Nothing to install besides the extension.
