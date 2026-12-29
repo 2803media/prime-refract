@@ -162,3 +162,76 @@ test("a copy left behind by a reload of the extension stays quiet", async () => 
   assert.ok(cleared);
   await new Promise((done) => setImmediate(done));
 });
+
+const { alreadyCounted, titleKey } = require("./rules.js");
+
+test("the end of a film already marked is not a second viewing", () => {
+  const film = { season: undefined, episode: undefined, info: undefined };
+  const watch = (from, seconds) => {
+    const session = createSession();
+    const events = [];
+    for (let s = 0; s <= seconds; s += 1) events.push(...session.update(state(from + s, film), s));
+    return events[0];
+  };
+  const evening = watch(3000, 700);
+  const theEnd = watch(3600, 200);
+  const marked = { [titleKey(evening)]: 1 };
+  assert.ok(alreadyCounted(theEnd, marked));
+  assert.ok(!alreadyCounted(theEnd, {}));        // le début vu ailleurs, sur la télé
+  assert.ok(!alreadyCounted(evening, marked));   // le film entier revu
+  assert.ok(!alreadyCounted({ ...theEnd, season: 1, episode: 2 }, marked));
+});
+
+test("a refused key waits for another one, a film is sent once", async () => {
+  const vm = require("vm");
+  const fs = require("fs");
+  const stored = { refract: "old", tmdb: "t" };
+  const calls = [];
+  const on = {};
+  const listen = (name) => ({ addListener: (work) => (on[name] = work) });
+  let now = 1e12;
+  const settle = async () => { for (let i = 0; i < 50; i++) await new Promise((done) => setImmediate(done)); };
+  const context = vm.createContext({
+    URL, URLSearchParams, AbortSignal, console: { log() {} }, crypto: { randomUUID: () => "id" }, importScripts() {},
+    Date: class extends Date { static now() { return now; } },
+    fetch: async (url, { method, headers }) => {
+      const site = new URL(url).host;
+      calls.push(`${method} ${new URL(url).pathname}`);
+      if (site === "getrefract.app" && headers.Authorization === "Bearer old") return { ok: false, status: 401 };
+      const body = site === "getrefract.app" ? { data: [{ ids: { refract: "r" } }] } : { results: [{ id: 7, title: "Film" }] };
+      return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+    },
+    chrome: {
+      storage: { onChanged: listen("changed"), local: {
+        get: async (wanted) => ({ ...(Array.isArray(wanted) ? {} : wanted), ...stored }),
+        set: async (values) => Object.assign(stored, values),
+      } },
+      runtime: { id: "x", onMessage: listen("message"), onInstalled: listen("installed"), getManifest: () => ({ version: "1.0.0" }) },
+      action: { setBadgeText: async () => {} }, alarms: { create() {}, onAlarm: listen("alarm") },
+    },
+  });
+  stored.checked = now * 2;  // pas de recherche de nouvelle version
+  for (const file of ["rules.js", "api.js", "updates.js", "background.js"]) vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
+  const watched = (onlyEnd) => on.message(
+    { type: "event", event: { kind: "watched", at: now / 1000, title: "Film", season: null, episode: null, position: 95, duration: 100, onlyEnd } },
+    { id: "x" }, () => {});
+
+  watched(false);
+  await settle();
+  const first = calls.length;
+  for (let minute = 0; minute < 30; minute++) { now += 60000; on.alarm(); await settle(); }
+  assert.strictEqual(calls.length, first);
+  assert.match(stored.last.en, /^Refract key rejected/);
+  assert.strictEqual(stored.queue.length, 1);
+
+  stored.refract = "new";
+  on.changed({ refract: {} });
+  await settle();
+  assert.strictEqual(stored.queue.length, 0);
+  watched(true);
+  await settle();
+  assert.strictEqual(calls.filter((c) => c === "POST /v1/history/movies").length, 1);
+  watched(false);
+  await settle();
+  assert.strictEqual(calls.filter((c) => c === "POST /v1/history/movies").length, 2);
+});

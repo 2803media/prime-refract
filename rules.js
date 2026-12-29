@@ -11,17 +11,22 @@ const titleKey = (m) => `${m.title.toLowerCase()}|${m.season ?? ""}|${m.episode 
 // l'épisode n'est pas compris n'est surtout pas traitée comme un film.
 const usable = (now) => Boolean(now && now.title && (now.season || !now.info));
 
+// La fin d'un film déjà marqué « vu » d'ici : la renvoyer compterait un second visionnage.
+const alreadyCounted = (event, marked) =>
+  Boolean(event.kind === "watched" && event.season == null && event.onlyEnd && marked[titleKey(event)]);
+
 // Suit la lecture en cours et dit quoi envoyer.
 function createSession() {
   let item = null;
   let played = 0;
+  let playedBeforeEnd = 0;
   let watched = false;
   let sent = null;
   let seen = 0;
 
   const event = (kind, it, now) => ({
     kind, at: now, title: it.title, season: it.season ?? null, episode: it.episode ?? null,
-    position: it.position, duration: it.duration,
+    position: it.position, duration: it.duration, onlyEnd: playedBeforeEnd < MIN_PLAYED_PROGRESS,
   });
 
   function progress(it, now) {
@@ -39,7 +44,7 @@ function createSession() {
       if (item && (!next || next.key !== item.key)) {
         events = progress(item, now);
         item = sent = null;
-        played = 0;
+        played = playedBeforeEnd = 0;
         watched = false;
       }
       if (!next) return events;
@@ -47,7 +52,10 @@ function createSession() {
       if (before && !before.paused) {
         // Seul le temps réellement lu compte, pas les sauts.
         const moved = next.position - before.position;
-        if (moved > 0 && moved <= (now - seen) * 4 + 5) played += Math.min(moved, now - seen);
+        if (moved > 0 && moved <= (now - seen) * 4 + 5) {
+          played += Math.min(moved, now - seen);
+          if (before.position < before.duration * WATCHED_AT) playedBeforeEnd += Math.min(moved, now - seen);
+        }
       }
       item = next;
       seen = now;
@@ -66,4 +74,4 @@ function createSession() {
   };
 }
 
-if (typeof module !== "undefined") module.exports = { createSession, titleKey, usable };
+if (typeof module !== "undefined") module.exports = { alreadyCounted, createSession, titleKey, usable };

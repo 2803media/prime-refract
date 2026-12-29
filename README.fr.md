@@ -6,6 +6,8 @@ Envoie à [Refract](https://getrefract.app) ce que vous regardez sur Prime Video
 
 - Position de reprise à la pause, à la fermeture ou au changement d'épisode.
 - « Vu » à 90 %. Il faut 1 minute de lecture réelle pour une position, 2 minutes pour « vu ».
+- Finir plus tard les dernières minutes d'un film ne le compte pas deux fois.
+- Si Refract ou TMDB refuse votre clé, la fenêtre de l'icône le dit. Les envois sont gardés et partent dès que vous la changez.
 - Envoi seulement : la reprise dans Prime Video est gérée par Prime.
 - Rattrapage de ce qui a été vu ailleurs, télé comprise, depuis votre historique Prime.
 - Interface en français ou en anglais. Rien d'autre à installer que l'extension.
