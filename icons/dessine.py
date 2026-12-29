@@ -3,7 +3,7 @@ import struct
 import zlib
 from pathlib import Path
 
-BACK, WHITE = (32, 28, 64), (255, 255, 255)
+BACK, WHITE = (16, 26, 48), (255, 255, 255)
 RAYS = [(0.34, (255, 122, 89)), (0.50, (255, 205, 86)), (0.66, (88, 201, 190))]
 
 

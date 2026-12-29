@@ -7,7 +7,7 @@
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const panel = document.createElement("div");
   panel.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483647;width:340px;max-height:70vh;" +
-    "overflow:auto;background:#201c40;color:#fff;border-radius:10px;padding:14px 16px;font:13px/1.5 system-ui;" +
+    "overflow:auto;background:#101a30;color:#fff;border-radius:10px;padding:14px 16px;font:13px/1.5 system-ui;" +
     "box-shadow:0 8px 30px rgba(0,0,0,.5)";
   let tr = (fr) => fr;
 
@@ -19,7 +19,7 @@
   };
   const button = (text, work) => {
     const element = make("button", text,
-      "margin-top:10px;padding:7px 12px;border:0;border-radius:6px;background:#ffcd56;color:#201c40;font-weight:600;cursor:pointer");
+      "margin-top:10px;padding:7px 12px;border:0;border-radius:6px;background:#ffcd56;color:#101a30;font-weight:600;cursor:pointer");
     element.onclick = async () => {
       element.disabled = true;
       await work();

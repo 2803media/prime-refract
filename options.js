@@ -3,7 +3,12 @@
 const TEXTS = {
   fr: {
     refractLabel: "Clé personnelle Refract (rfk_…)",
-    refractHelp: "Dans Refract : Paramètres, Connexions, Clés personnelles, « Créer une clé ».\nActivez seulement :\n• Voir ta bibliothèque et le statut de chaque titre\n• Voir ce que tu as regardé et quand\n• Marquer des épisodes et des films comme vus\n• Voir ton profil public",
+    refractHelp: "Dans Refract : Paramètres, Connexions, Clés personnelles, « Créer une clé ». Activez seulement :",
+    right1: "Voir ta bibliothèque et le statut de chaque titre",
+    right2: "Voir ce que tu as regardé et quand",
+    right3: "Marquer des épisodes et des films comme vus",
+    right4: "Voir ton profil public",
+    openRefract: "Ouvrir Refract", openTmdb: "Ouvrir la page API de TMDB",
     tmdbLabel: "Clé API TMDB ou jeton de lecture",
     tmdbHelp: "Compte gratuit sur themoviedb.org, puis Paramètres, API.",
     dryRun: "Mode essai : ne rien envoyer à Refract",
@@ -18,7 +23,12 @@ const TEXTS = {
   },
   en: {
     refractLabel: "Refract personal key (rfk_…)",
-    refractHelp: "In Refract: Settings, Connections, Personal keys, \"Create a key\".\nTurn on only:\n• See your library and the status of each title\n• See what you watched and when\n• Mark episodes and movies as watched\n• See your public profile",
+    refractHelp: "In Refract: Settings, Connections, Personal keys, \"Create a key\". Turn on only:",
+    right1: "See your library and the status of each title",
+    right2: "See what you watched and when",
+    right3: "Mark episodes and movies as watched",
+    right4: "See your public profile",
+    openRefract: "Open Refract", openTmdb: "Open the TMDB API page",
     tmdbLabel: "TMDB API key or read access token",
     tmdbHelp: "Free account on themoviedb.org, then Settings, API.",
     dryRun: "Dry run: send nothing to Refract",
@@ -55,6 +65,7 @@ async function show(refused = []) {
       : values[account] ? await chrome.runtime.sendMessage({ type: "check", account }) : { result: "missing" };
     const result = answer?.result ?? "unknown";
     field(`${account}State`).textContent = text[result];
+    field(`${account}State`).className = `state ${result}`;
     ready = ready && result === "ok";
     if (answer?.name) name = answer.name;
   }
@@ -87,4 +98,5 @@ field("save").onclick = async () => {
   setTimeout(() => (field("save").textContent = text.save), 2000);
 };
 
+field("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
 show();

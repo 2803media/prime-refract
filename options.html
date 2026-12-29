@@ -1,22 +1,47 @@
 <!doctype html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prime → Refract</title>
 <link rel="stylesheet" href="style.css">
 <body class="options">
-<h1>Prime → Refract</h1>
+<header>
+  <img src="icons/128.png" alt="" width="44" height="44">
+  <div>
+    <h1>Prime → Refract</h1>
+    <small id="version"></small>
+  </div>
+  <select id="language" aria-label="Langue / Language">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
+</header>
+
 <p id="status" role="status"></p>
-<label>Langue / Language
-  <select id="language"><option value="fr">Français</option><option value="en">English</option></select>
-</label>
-<label for="refract" data-text="refractLabel"></label>
-<p data-text="refractHelp"></p>
-<input id="refract" type="password" autocomplete="off" spellcheck="false">
-<small id="refractState"></small>
-<label for="tmdb" data-text="tmdbLabel"></label>
-<p data-text="tmdbHelp"></p>
-<input id="tmdb" type="password" autocomplete="off" spellcheck="false">
-<small id="tmdbState"></small>
-<label><input id="dryRun" type="checkbox"> <span data-text="dryRun"></span></label>
+
+<section>
+  <div class="title"><label for="refract" data-text="refractLabel"></label><small id="refractState" class="state"></small></div>
+  <p data-text="refractHelp"></p>
+  <ul>
+    <li data-text="right1"></li>
+    <li data-text="right2"></li>
+    <li data-text="right3"></li>
+    <li data-text="right4"></li>
+  </ul>
+  <input id="refract" type="password" autocomplete="off" spellcheck="false">
+  <a href="https://getrefract.app" target="_blank" rel="noreferrer" data-text="openRefract"></a>
+</section>
+
+<section>
+  <div class="title"><label for="tmdb" data-text="tmdbLabel"></label><small id="tmdbState" class="state"></small></div>
+  <p data-text="tmdbHelp"></p>
+  <input id="tmdb" type="password" autocomplete="off" spellcheck="false">
+  <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer" data-text="openTmdb"></a>
+</section>
+
+<section class="row">
+  <label><input id="dryRun" type="checkbox"> <span data-text="dryRun"></span></label>
+</section>
+
 <button id="save" data-text="save"></button>
-<p><small data-text="privacy"></small></p>
+<footer data-text="privacy"></footer>
 <script src="options.js"></script>
