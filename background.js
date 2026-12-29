@@ -41,7 +41,7 @@ async function flush() {
       } else if (event.kind === "watched") {
         await note("ok", name, "Marqué comme vu", "Marked as watched");
       } else {
-        await note("ok", name, `Reprise à ${clock(event.position)}`, `Resume at ${clock(event.position)}`);
+        await note("ok", name, `Pause à ${clock(event.position)}`, `Paused at ${clock(event.position)}`);
       }
     } catch (error) {
       if (error.retry !== false) {
