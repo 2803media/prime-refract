@@ -55,3 +55,14 @@ body.options { max-width: 560px; margin: 0 auto; padding: 32px 20px 40px; backgr
 .popup .dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: #6fe0a8; }
 .popup #last.wait .dot { background: #ffcd56; }
 .popup #last.problem .dot { background: #ff9a85; }
+
+/* Carte de la lecture en cours */
+.popup [hidden] { display: none; }
+.popup #now { margin-top: 4px; }
+.popup #now .status { display: block; font-size: 11px; font-weight: 600; color: #6fe0a8; opacity: 1; }
+.popup #now.paused .status { color: #ffcd56; }
+.popup #now strong { display: block; margin-top: 2px; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.popup #now .episode { display: block; color: #c5d0e6; }
+.popup .bar { height: 5px; margin-top: 10px; border-radius: 3px; background: #263757; overflow: hidden; }
+.popup .bar i { display: block; height: 100%; background: #ffcd56; }
+.popup .times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: #c5d0e6; font-variant-numeric: tabular-nums; }

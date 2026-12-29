@@ -38,21 +38,42 @@
   }
 
   const state = document.getElementById("state");
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  try {
-    const now = await chrome.tabs.sendMessage(tab.id, "state");
-    if (!now) state.textContent = tr("Aucune vidéo en lecture.", "No video playing.");
-    else if (!now.title) state.textContent = tr("Titre pas encore lu : bougez la souris sur la vidéo.",
-      "Title not read yet: move the mouse over the video.");
-    else {
-      const episode = now.season
-        ? tr(`saison ${now.season}, épisode ${now.episode}`, `season ${now.season}, episode ${now.episode}`)
-        : now.info ? tr("épisode non compris, rien ne sera envoyé", "episode not understood, nothing will be sent")
-          : tr("film", "film");
-      state.textContent = `${now.title}\n${episode}\n${clock(now.position)} / ${clock(now.duration)}`;
+  const card = document.getElementById("now");
+  const set = (selector, text) => (card.querySelector(selector).textContent = text);
+
+  const say = (text) => {
+    card.hidden = true;
+    state.hidden = false;
+    state.textContent = text;
+  };
+
+  async function refresh() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    let now;
+    try {
+      now = await chrome.tabs.sendMessage(tab.id, "state");
+    } catch {
+      return say(tr("Ouvrez Prime Video dans cet onglet, ou rechargez la page.",
+        "Open Prime Video in this tab, or reload the page."));
     }
-  } catch {
-    state.textContent = tr("Ouvrez Prime Video dans cet onglet, ou rechargez la page.",
-      "Open Prime Video in this tab, or reload the page.");
+    if (!now) return say(tr("Aucune vidéo en lecture.", "No video playing."));
+    if (!now.title) {
+      return say(tr("Titre pas encore lu : bougez la souris sur la vidéo.", "Title not read yet: move the mouse over the video."));
+    }
+    state.hidden = true;
+    card.hidden = false;
+    card.className = now.paused ? "paused" : "";
+    set(".status", now.paused ? tr("En pause", "Paused") : tr("En lecture", "Playing"));
+    set("strong", now.title);
+    set(".episode", now.season
+      ? tr(`Saison ${now.season}, épisode ${now.episode}`, `Season ${now.season}, episode ${now.episode}`)
+      : now.info ? tr("Épisode non compris, rien ne sera envoyé", "Episode not understood, nothing will be sent")
+        : tr("Film", "Film"));
+    card.querySelector(".bar i").style.width = `${Math.min(100, (100 * now.position) / now.duration)}%`;
+    set(".times span:first-child", clock(now.position));
+    set(".times span:last-child", clock(now.duration));
   }
+
+  await refresh();
+  setInterval(refresh, 1000);
 })();
