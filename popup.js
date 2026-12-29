@@ -11,6 +11,7 @@
   const history = document.getElementById("history");
   history.textContent = tr("Importer l'historique", "Import history");
   history.onclick = () => chrome.tabs.create({ url: "https://www.primevideo.com/settings/watch-history" });
+  document.getElementById("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
   const notice = document.getElementById("notice");
   notice.textContent = !refract || !tmdb ? tr("Clés manquantes : ouvrez les réglages.", "Missing keys: open the settings.")
     : dryRun ? tr("Mode essai : rien n'est envoyé.", "Dry run: nothing is sent.") : "";
