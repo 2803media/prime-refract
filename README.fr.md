@@ -10,7 +10,7 @@ Envoie à [Refract](https://getrefract.app) ce que vous regardez sur Prime Video
 - Rattrapage de ce qui a été vu ailleurs, télé comprise, depuis votre historique Prime.
 - Interface en français ou en anglais. Rien d'autre à installer que l'extension.
 
-![La fenêtre de l'extension pendant la lecture](docs/popup.png)
+![La fenêtre de l'extension pendant la lecture](docs/popup.fr.png)
 
 ## Installation
 

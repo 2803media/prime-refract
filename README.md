@@ -10,7 +10,7 @@ Sends what you watch on Prime Video (primevideo.com) to [Refract](https://getref
 - Catch up on what you watched elsewhere, TV included, from your Prime watch history.
 - Interface in English or French. Nothing to install besides the extension.
 
-![The extension popup during playback (French interface)](docs/popup.png)
+![The extension popup during playback](docs/popup.en.png)
 
 ## Install
 
