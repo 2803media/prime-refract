@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Prime vers Refract",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Envoie à Refract ce que vous regardez sur Prime Video. Sends what you watch on Prime Video to Refract.",
   "content_scripts": [
     {
