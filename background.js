@@ -16,11 +16,12 @@ const inTurn = (work) => (chain = chain.then(work, work));
 const label = (m) => m.season != null ? `${m.title} S${m.season}E${m.episode}` : m.title;
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-async function note(fr, en) {
+// Le dernier événement, montré par la fenêtre de l'icône. tone : ok, wait ou problem.
+async function note(tone, title, fr, en) {
   const { language } = await load();
-  const text = language === "fr" ? fr : en;
-  console.log("[prime-refract]", text);
-  await save({ last: text });
+  const detail = language === "fr" ? fr : en;
+  console.log("[prime-refract]", title, detail);
+  await save({ last: { tone, title, detail, at: Date.now() } });
 }
 
 async function flush() {
@@ -30,26 +31,25 @@ async function flush() {
     const event = queue[0];
     const name = label(event);
     if (!state.refract || !state.tmdb) {
-      await note("Clés manquantes : ouvrez les réglages.", "Missing keys: open the settings.");
+      await note("problem", name, "Clés manquantes, ouvrez les réglages", "Missing keys, open the settings");
       break;
     }
     try {
       if (event.kind === "progress" && Date.now() / 1000 - event.at > STALE_PROGRESS) {
-        await note(`Position trop ancienne, abandonnée : ${name}`, `Position too old, dropped: ${name}`);
+        await note("problem", name, "Position trop ancienne, abandonnée", "Position too old, dropped");
       } else if (!(await send(event, state))) {
-        await note(`Titre non reconnu, rien envoyé : ${name}`, `Title not recognised, nothing sent: ${name}`);
+        await note("problem", name, "Titre non reconnu, rien envoyé", "Title not recognised, nothing sent");
       } else if (event.kind === "watched") {
-        await note(`Envoyé : ${name}, vu`, `Sent: ${name}, watched`);
+        await note("ok", name, "Marqué comme vu", "Marked as watched");
       } else {
-        await note(`Envoyé : ${name}, reprise à ${clock(event.position)}`,
-          `Sent: ${name}, resume at ${clock(event.position)}`);
+        await note("ok", name, `Reprise à ${clock(event.position)}`, `Resume at ${clock(event.position)}`);
       }
     } catch (error) {
       if (error.retry !== false) {
-        await note(`Envoi reporté pour ${name} (${error.message})`, `Will retry ${name} (${error.message})`);
+        await note("wait", name, `Envoi reporté (${error.message})`, `Will retry (${error.message})`);
         break;
       }
-      await note(`Envoi abandonné pour ${name} (${error.message})`, `Gave up sending ${name} (${error.message})`);
+      await note("problem", name, `Envoi abandonné (${error.message})`, `Gave up (${error.message})`);
     }
     queue.shift();
     await save({ queue });
@@ -59,8 +59,8 @@ async function flush() {
 async function record(event) {
   const state = await load();
   if (state.dryRun) {
-    return note(`Essai, non envoyé : ${label(event)}, ${event.kind === "watched" ? "vu" : clock(event.position)}`,
-      `Dry run, not sent: ${label(event)}, ${event.kind === "watched" ? "watched" : clock(event.position)}`);
+    const what = event.kind === "watched" ? null : clock(event.position);
+    return note("wait", label(event), `Essai, non envoyé : ${what ?? "vu"}`, `Dry run, not sent: ${what ?? "watched"}`);
   }
   // Une nouvelle position, ou un « vu », remplace la position en attente du même titre.
   const queue = state.queue.filter((e) => !(e.kind === "progress" && titleKey(e) === titleKey(event)));

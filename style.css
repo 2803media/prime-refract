@@ -43,3 +43,15 @@ body.options { max-width: 560px; margin: 0 auto; padding: 32px 20px 40px; backgr
 .popup button:hover { background: #ffd97c; }
 .popup button.secondary:hover { background: #1c2c4a; }
 .popup button:focus-visible { outline: 2px solid #58c9be; outline-offset: 2px; }
+
+/* Carte du dernier envoi */
+.popup #notice:empty { display: none; }
+.popup #notice { color: #ffcd56; }
+.popup #last { display: flex; gap: 10px; margin-top: 12px; padding: 10px 12px; border: 1px solid #263757; border-radius: 8px; background: #14213a; }
+.popup #last[hidden] { display: none; }
+.popup #last div { min-width: 0; }
+.popup #last strong { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+.popup #last small { display: block; margin-top: 2px; }
+.popup .dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: #6fe0a8; }
+.popup #last.wait .dot { background: #ffcd56; }
+.popup #last.problem .dot { background: #ff9a85; }
