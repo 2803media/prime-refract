@@ -1,8 +1,10 @@
-# prime-refract
+# Prime for Refract
 
 **[Read in English](README.md)**
 
 Envoie à [Refract](https://getrefract.app) ce que vous regardez sur Prime Video (primevideo.com), depuis Brave ou Chrome.
+
+Outil non officiel pour Prime Video, fonctionne avec Refract. Sans lien avec Amazon ni Refract.
 
 - Position de reprise à la pause, à la fermeture ou au changement d'épisode.
 - « Vu » à 90 %. Il faut 1 minute de lecture réelle pour une position, 2 minutes pour « vu ».

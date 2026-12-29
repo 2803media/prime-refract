@@ -11,9 +11,11 @@ const titleKey = (m) => `${m.title.toLowerCase()}|${m.season ?? ""}|${m.episode 
 // l'épisode n'est pas compris n'est surtout pas traitée comme un film.
 const usable = (now) => Boolean(now && now.title && (now.season || !now.info));
 
+const MARKED_FOR = 30 * 86400;  // au-delà, c'est un nouveau visionnage
+
 // La fin d'un film déjà marqué « vu » d'ici : la renvoyer compterait un second visionnage.
 const alreadyCounted = (event, marked) =>
-  Boolean(event.kind === "watched" && event.season == null && event.onlyEnd && marked[titleKey(event)]);
+  Boolean(event.kind === "watched" && event.season == null && event.onlyEnd && event.at - marked[titleKey(event)] < MARKED_FOR);
 
 // Suit la lecture en cours et dit quoi envoyer.
 function createSession() {

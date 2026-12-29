@@ -178,6 +178,7 @@ test("the end of a film already marked is not a second viewing", () => {
   const marked = { [titleKey(evening)]: 1 };
   assert.ok(alreadyCounted(theEnd, marked));
   assert.ok(!alreadyCounted(theEnd, {}));        // le début vu ailleurs, sur la télé
+  assert.ok(!alreadyCounted({ ...theEnd, at: 31 * 86400 }, marked));   // revu plus d'un mois après
   assert.ok(!alreadyCounted(evening, marked));   // le film entier revu
   assert.ok(!alreadyCounted({ ...theEnd, season: 1, episode: 2 }, marked));
 });

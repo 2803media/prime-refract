@@ -1,8 +1,10 @@
-# prime-refract
+# Prime for Refract
 
 **[Lire en français](README.fr.md)**
 
 Sends what you watch on Prime Video (primevideo.com) to [Refract](https://getrefract.app), from Brave or Chrome.
+
+Unofficial tool for Prime Video, works with Refract. Not affiliated with Amazon or Refract.
 
 - Resume position on pause, on closing the page or on switching episode.
 - "Watched" at 90%. A position needs 1 minute of real playback, "watched" needs 2.

@@ -26,7 +26,7 @@
     };
     return element;
   };
-  const show = (...children) => panel.replaceChildren(make("strong", "Prime → Refract"), ...children);
+  const show = (...children) => panel.replaceChildren(make("strong", "Prime for Refract"), ...children);
 
   async function readRows() {
     const items = [...document.querySelectorAll('li[data-automation-id^="wh-item"]')];
