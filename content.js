@@ -26,7 +26,14 @@
   }
 
   const seconds = () => Date.now() / 1000;
-  const tell = (message) => chrome.runtime.sendMessage(message).catch(() => null);
+  // Après un rechargement de l'extension, l'appel échoue tout de suite, avant toute promesse.
+  const tell = async (message) => {
+    try {
+      return await chrome.runtime.sendMessage(message);
+    } catch {
+      return null;
+    }
+  };
   const report = (events) => events.forEach((event) => tell({ type: "event", event }));
 
   const timer = setInterval(() => {

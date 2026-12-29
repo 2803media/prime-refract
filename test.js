@@ -136,3 +136,29 @@ test("version comparison and release lookup", async () => {
   global.fetch = async () => ({ ok: false });
   assert.strictEqual(await updates.latestVersion(), "");
 });
+
+test("a copy left behind by a reload of the extension stays quiet", async () => {
+  const vm = require("vm");
+  const fs = require("fs");
+  let leave;
+  let tick;
+  const video = { duration: 3900, currentTime: 0, currentSrc: "a", paused: false };
+  const nodes = { ".atvwebplayersdk-title-text": { textContent: "Show" } };
+  const player = { querySelectorAll: () => [video], querySelector: (s) => nodes[s] || null };
+  let cleared = false;
+  const chrome = { runtime: { id: "x", onMessage: { addListener() {} },
+    sendMessage: () => { throw new Error("Extension context invalidated."); } } };
+  const context = vm.createContext({
+    chrome, document: { querySelector: () => player }, clearInterval: () => (cleared = true),
+    setInterval: (work) => (tick = work), addEventListener: (name, work) => (leave = work),
+  });
+  let now = 1000000;
+  context.Date = { now: () => (now += 1000) };
+  for (const file of ["reader.js", "rules.js", "content.js"]) vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
+  for (let s = 0; s < 100; s++) { video.currentTime = s; tick(); }
+  delete chrome.runtime.id;
+  assert.doesNotThrow(() => leave());
+  tick();
+  assert.ok(cleared);
+  await new Promise((done) => setImmediate(done));
+});
