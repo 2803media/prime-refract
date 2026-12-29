@@ -17,11 +17,10 @@ const label = (m) => m.season != null ? `${m.title} S${m.season}E${m.episode}` :
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 // Le dernier événement, montré par la fenêtre de l'icône. tone : ok, wait ou problem.
+// Les deux langues sont gardées : la fenêtre choisit à l'affichage.
 async function note(tone, title, fr, en) {
-  const { language } = await load();
-  const detail = language === "fr" ? fr : en;
-  console.log("[prime-refract]", title, detail);
-  await save({ last: { tone, title, detail, at: Date.now() } });
+  console.log("[prime-refract]", title, fr);
+  await save({ last: { tone, title, fr, en, at: Date.now() } });
 }
 
 async function flush() {

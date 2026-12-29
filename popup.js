@@ -26,7 +26,7 @@
     card.hidden = false;
     card.className = last.tone;
     card.querySelector("strong").textContent = last.title;
-    card.querySelector("small").textContent = `${last.detail} · ${when}`;
+    card.querySelector("small").textContent = `${(language === "fr" ? last.fr : last.en) ?? last.detail} · ${when}`;
   }
 
   const { latest = "" } = await chrome.storage.local.get("latest");
